@@ -1,0 +1,30 @@
+{
+  "self-improvement": {
+    "label": "Self Improvement",
+    "description": "Habits, learning, and becoming better.",
+    "featured": true
+  },
+  "software-engineering": {
+    "label": "Software Engineering",
+    "description": "Building software: practices, architecture, and craft.",
+    "featured": true
+  },
+  "career": {
+    "label": "Career",
+    "description": "Work, growth, and professional life."
+  },
+  "behavioral-psychology": {
+    "label": "Behavioral Psychology",
+    "description": "Psychology about human behavior.",
+    "featured": true
+  },
+  "zettelkasten": {
+    "label": "Zettelkasten",
+    "description": "Zettelkasten ",
+    "featured": true
+  },
+  "self-development": {
+    "label": "Self Development",
+    "description": "Self Development"
+  }
+}
