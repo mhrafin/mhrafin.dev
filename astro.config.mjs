@@ -14,6 +14,10 @@ import cloudflare from "@astrojs/cloudflare";
 
 import sitemap from "@astrojs/sitemap";
 
+import { unified } from "@astrojs/markdown-remark";
+
+import remarkFlexibleMarkers from "remark-flexible-markers";
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://mhrafin.dev",
@@ -30,6 +34,10 @@ export default defineConfig({
   },
 
   integrations: [react(), sitemap()],
+
+  markdown: {
+    processor: unified({ remarkPlugins: [remarkFlexibleMarkers] }),
+  },
 
   env: {
     schema: {
