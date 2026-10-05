@@ -1,15 +1,16 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 :root {
-  --text-strong: #fafbfc;
-  --text-weak: #ced2d9;
-  --stroke-strong: #959ba6;
-  --stroke-weak: #363a40;
-  --fill-background: #1f2126;
-  --base-background: #12151a;
-  --raised-background: #191c21;
-  --overlay-background: #212429;
-  --brand: #97bdfc;
+  --text-strong: #f9fafc;
+  --text-weak: #cdd1d8;
+  --stroke-strong: #959ba5;
+  --stroke-weak: #36393f;
+  --fill-background: #1e2126;
+  --base-background: #111419;
+  --raised-background: #1c2026;
+  --overlay-background: #282c33;
+  --brand: #97bcfc;
   --fill-transparent-6: --alpha(var(--text-strong)/6%);
   --stroke-weak-transparent-12: --alpha(var(--text-strong)/12%);
   --stroke-strong-transparent-60: --alpha(var(--text-strong)/60%);
@@ -33,4 +34,35 @@
 
   --font-sans-serif: var(--font-inter);
   --font-display: var(--font-inter);
+}
+
+@layer components {
+  .prose mark {
+    background-color: color-mix(in srgb, var(--color-brand) 75%, transparent);
+    color: var(--color-base-background);
+    border-radius: var(--radius-sm);
+    padding-inline: calc(var(--spacing) * 1);
+  }
+}
+
+/* Swiper slide overrides (shared pattern for writing carousels).
+   Swiper sets .swiper-slide { height: 100%; display: block; width: 100% }
+   as unlayered CSS, which beats Tailwind's layered utilities: it disables
+   flex stretch (uneven card heights) and kills the w-4/5 mobile peek.
+   Reset here (scoped, no pixel values):
+   - height auto + flex column so every slide stretches to the tallest and
+     the inner card (h-full flex-col) fills it;
+   - width 80% below lg for the peek (matches w-4/5); at lg Swiper's own
+     slidesPerView: 2 inline widths take over, reset to auto. */
+.areas-swiper .swiper-slide {
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  width: 80%;
+}
+
+@media (width >= 64rem) {
+  .areas-swiper .swiper-slide {
+    width: auto;
+  }
 }

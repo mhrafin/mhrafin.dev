@@ -1,6 +1,26 @@
 ---
 import "../styles/global.css";
 import { Font } from "astro:assets";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: string;
+}
+
+const siteName = "mhrafin";
+const defaultDescription =
+  "Mahedi Hassan Rafin (mhrafin) — I'm a software engineer writing about what I am working on, learning, and thinking about. Let's have a chat!";
+
+const {
+  title = siteName,
+  description = defaultDescription,
+  canonical,
+  ogImage,
+  ogType = "website",
+} = Astro.props;
 ---
 
 <html lang="en" class="scroll-smooth">
@@ -10,11 +30,14 @@ import { Font } from "astro:assets";
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
-    <meta
-      name="description"
-      content="Mahedi Hassan Rafin (mhrafin) — I'm a software engineer writing about what I am working on, learning, and thinking about. Let's have a chat!"
-    />
-    <title>mhrafin</title>
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
     <Font cssVariable="--font-inter" />
   </head>
   <body class="bg-base-background font-sans-serif text-text-strong">

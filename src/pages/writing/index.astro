@@ -1,0 +1,384 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { Image } from "astro:assets";
+import AreasOfInterestCard from "../../components/writing/AreasOfInterestCard.astro";
+import WritingNav from "../../components/writing/WritingNav.astro";
+import MustReadCard from "../../components/writing/MustReadCard.astro";
+import { Swiper, SwiperWrapper, SwiperSlide } from "astro-swiper";
+import habitsCover from "../../assets/writing-covers/habits-books.png";
+import noveltyCover from "../../assets/writing-covers/trapped_by_novelty.jpg";
+import ogCover from "../../assets/og-default.png";
+import { getCollection, getEntry } from "astro:content";
+import { readingTimeMinutes } from "../../utils/reading-time";
+
+const tags = ["tag1", "tag2", "tag3"];
+
+const allPosts = (await getCollection("writing")).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+);
+
+const featuredPosts = allPosts.filter((post) => post.data.featured === true);
+
+if (featuredPosts.length > 1) {
+  const flaggedList = featuredPosts
+    .map((post) => ` - ${post.id} ("${post.data.title}")`)
+    .join("\n");
+  console.warn(
+    `[writing] ${featuredPosts.length} posts have featured:true, using latest: ${featuredPosts[0]?.id}.\nFeatured posts:\n${flaggedList}\nKeep only one featured to silence this.`,
+  );
+}
+
+const featuredPostEntry = featuredPosts[0] ?? allPosts[0];
+
+const featuredPost =
+  featuredPostEntry != null
+    ? {
+        eyebrow: featuredPostEntry.data.area.id,
+        publishedAt: featuredPostEntry.data.publishedAt.toLocaleDateString(
+          "en-US",
+          { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" },
+        ),
+        readingTime: `${readingTimeMinutes(featuredPostEntry.body ?? "")} min read`,
+        title: featuredPostEntry.data.title,
+        excerpt: featuredPostEntry.data.description,
+        image: featuredPostEntry.data.heroImage ?? ogCover,
+        imageAlt:
+          featuredPostEntry.data.heroAlt ?? featuredPostEntry.data.title,
+        href: `/writing/${featuredPostEntry.id}/`,
+        tags: featuredPostEntry.data.tags,
+      }
+    : null;
+
+const allAreas = await getCollection("areas");
+const featuredAreas = allAreas.filter((area) => area.data.featured === true);
+
+const postsByAreaId = new Map<string, typeof allPosts>();
+for (const post of allPosts) {
+  const areaId = post.data.area.id;
+  const list = postsByAreaId.get(areaId) ?? [];
+  list.push(post);
+  postsByAreaId.set(areaId, list);
+}
+
+if (featuredAreas.length === 0) {
+  const registryList = allAreas
+    .map((area) => {
+      const count = postsByAreaId.get(area.id)?.length ?? 0;
+      return ` - ${area.id} ("${area.data.label}", ${count} post${count === 1 ? "" : "s"})`;
+    })
+    .join("\n");
+  throw new Error(
+    `[writing] No areas have featured:true -- Areas of Interest needs at least 1 (showing up to 2 until the swiper lands).\nAreas registry (${allAreas.length}):\n${registryList}\nFix: set "featured": true on 2 entries in src/data/areas.json.`,
+  );
+}
+
+const emptyFeaturedAreas = featuredAreas.filter(
+  (area) => (postsByAreaId.get(area.id)?.length ?? 0) === 0,
+);
+
+if (emptyFeaturedAreas.length > 0) {
+  const flaggedList = featuredAreas
+    .map((area) => {
+      const matches = postsByAreaId.get(area.id) ?? [];
+      const latest =
+        matches[0]?.data.publishedAt.toISOString().slice(0, 10) ?? "no posts";
+      return ` - ${area.id} ("${area.data.label}", ${matches.length} post${matches.length === 1 ? "" : "s"}, latest: ${latest})`;
+    })
+    .join("\n");
+  const countsList = allAreas
+    .map((area) => {
+      const matches = postsByAreaId.get(area.id) ?? [];
+      const latest =
+        matches[0]?.data.publishedAt.toISOString().slice(0, 10) ?? "no posts";
+      return ` - ${area.id}: ${matches.length} post${matches.length === 1 ? "" : "s"} (latest: ${latest})`;
+    })
+    .join("\n");
+  const emptyList = emptyFeaturedAreas
+    .map((area) => ` - ${area.id} ("${area.data.label}")`)
+    .join("\n");
+  throw new Error(
+    `[writing] Featured area${emptyFeaturedAreas.length === 1 ? " has" : "s have"} 0 posts -- cannot build Areas of Interest card(s):\n${emptyList}\nFlagged areas (${featuredAreas.length}):\n${flaggedList}\nAll posts by area:\n${countsList}\nFix: add a post with area: "<id>" in src/content/writing/*.md, or set "featured": false for that id in src/data/areas.json.`,
+  );
+}
+
+const areaCards = featuredAreas
+  .map((area) => {
+    const latest = (postsByAreaId.get(area.id) ?? [])[0]!;
+    return { area, latest };
+  })
+  .sort(
+    (a, b) =>
+      b.latest.data.publishedAt.valueOf() - a.latest.data.publishedAt.valueOf(),
+  )
+  .map(({ area, latest }) => ({
+    title: area.data.label,
+    publishedAt: latest.data.publishedAt.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
+    readingTime: `${readingTimeMinutes(latest.body ?? "")} min read`,
+    postTitle: latest.data.title,
+    image: latest.data.heroImage ?? ogCover,
+    imageAlt: latest.data.heroAlt ?? latest.data.title,
+    href: `/writing/${latest.id}/`,
+  }));
+
+const mustReadExcerpt =
+  "Lorem ipsum dolor sit amet consectetur. Dictum id est nullam integer justo lectus. Consectetur facilisi orci neque feugiat ullamcorper aliquet porta. Ut ipsum diam massa quis nisi eu.";
+
+const mustReadCards = [
+  {
+    title:
+      "Lorem ipsum dolor sit amet consectetur. Sed faucibus turpis ut tincidunt sociis vel.",
+    publishedAt: "October 10, 2026",
+    readingTime: "12 min read",
+    excerpt: mustReadExcerpt,
+    image: habitsCover,
+    imageAlt: "Placeholder cover for a must-read post",
+    href: "#",
+  },
+  {
+    title:
+      "Lorem ipsum dolor sit amet consectetur. Sed faucibus turpis ut tincidunt sociis vel.",
+    publishedAt: "October 10, 2026",
+    readingTime: "12 min read",
+    excerpt: mustReadExcerpt,
+    image: noveltyCover,
+    imageAlt: "Placeholder cover for a must-read post",
+    href: "#",
+  },
+  {
+    title:
+      "Lorem ipsum dolor sit amet consectetur. Sed faucibus turpis ut tincidunt sociis vel.",
+    publishedAt: "October 10, 2026",
+    readingTime: "12 min read",
+    excerpt: mustReadExcerpt,
+    image: ogCover,
+    imageAlt: "Placeholder cover for a must-read post",
+    href: "#",
+  },
+];
+
+const areasSwiperOptions = {
+  slidesPerView: "auto",
+  slidesPerGroup: 1,
+  spaceBetween: 24,
+  loop: true,
+  watchOverflow: true,
+  centeredSlides: true,
+  centeredSlidesBounds: false,
+  keyboard: { enabled: true },
+  a11y: { enabled: true },
+  navigation: { prevEl: "#areas-prev", nextEl: "#areas-next" },
+  breakpoints: {
+    1024: {
+      slidesPerView: 2,
+      slidesPerGroup: 1,
+      centeredSlides: false,
+      centeredSlidesBounds: false,
+      loop: false,
+    },
+  },
+};
+
+const pageTitle = "mhrafin writing";
+const pageDescription =
+  "My work on writings, projects, reflections. Areas of interest and must-read works.";
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+  <div class="bg-base-background text-text-strong">
+    <WritingNav />
+    <main class="w-full">
+      <section
+        aria-label="Writing hero"
+        class="flex flex-col gap-6 pt-12 px-23 md:flex-row items-center md:gap-10"
+      >
+        <h1
+          class="text-7xl leading-tight font-black tracking-widest text-text-strong sm:text-8xl lg:text-9xl"
+        >
+          THE PIECES
+        </h1>
+        <p class="text-2xl leading-tight font-bold text-text-weak">
+          My writings on<br />
+          research<br />
+          projects<br />
+          reflections.
+        </p>
+      </section>
+
+      {
+        featuredPost && (
+          <section
+            aria-label="Featured post"
+            class="mt-12 mx-23 rounded-md bg-raised-background p-6 sm:p-10"
+          >
+            <div class="grid grid-cols-1 items-stretch gap-16 lg:h-120 lg:grid-cols-5">
+              <div class="flex flex-col justify-center lg:col-span-2">
+                <p class="text-sm font-normal tracking-widest text-text-weak">
+                  {featuredPost.eyebrow}
+                </p>
+                <p class="mt-4 flex items-center gap-2 text-base font-normal text-text-weak">
+                  <span>{featuredPost.publishedAt}</span>
+                  <span
+                    aria-hidden="true"
+                    class="size-0.5 shrink-0 rounded-full bg-text-weak"
+                  />
+                  <span>{featuredPost.readingTime}</span>
+                </p>
+                <h2 class="mt-4 text-2xl leading-tight font-bold text-text-strong">
+                  <a href={featuredPost.href} class="hover:underline">
+                    {featuredPost.title}
+                  </a>
+                </h2>
+                <p class="mt-4 text-base leading-tight font-normal text-text-strong">
+                  {featuredPost.excerpt}
+                </p>
+                <div class="mt-6 flex flex-wrap gap-2">
+                  {featuredPost.tags.map((tag) => (
+                    <span class="rounded-full bg-fill-transparent-6 px-2 py-1 text-xs leading-tight text-text-weak-transparent-78">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div class="min-h-0 w-full overflow-hidden lg:col-span-3">
+                <a
+                  href={featuredPost.href}
+                  aria-label={featuredPost.title}
+                  class="block h-full w-full"
+                >
+                  <Image
+                    src={featuredPost.image}
+                    alt={featuredPost.imageAlt}
+                    loading="eager"
+                    fetchpriority="high"
+                    class="aspect-4/3 h-auto w-full rounded-sm object-cover lg:aspect-auto lg:h-full"
+                  />
+                </a>
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      <div class="bg-raised-background p-23 pb-35 mt-30">
+        <section
+          aria-label="Areas of interest"
+          aria-roledescription="carousel"
+          class="grid grid-cols-1 gap-6 lg:grid-cols-3"
+        >
+          <div
+            class="hidden flex-col rounded-lg border-2 border-base-background bg-raised-background p-6 sm:p-10 lg:flex"
+          >
+            <h2
+              class="text-7xl leading-tight font-bold text-text-strong lg:text-8xl"
+            >
+              Areas<br />
+              of<br />
+              Interest
+            </h2>
+            <div class="flex flex-1 items-end justify-end gap-4 pt-10">
+              <button
+                type="button"
+                id="areas-prev"
+                aria-label="Previous area"
+                aria-controls="areas-swiper"
+                class="flex size-15 items-center justify-center rounded-full bg-text-strong text-base-background shadow-md shadow-brand transition-opacity disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                <span aria-hidden="true" class="text-2xl leading-none"
+                  >&#8592;</span
+                >
+              </button>
+              <button
+                type="button"
+                id="areas-next"
+                aria-label="Next area"
+                aria-controls="areas-swiper"
+                class="flex size-15 items-center justify-center rounded-full bg-text-strong text-base-background shadow-md shadow-brand transition-opacity disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                <span aria-hidden="true" class="text-2xl leading-none"
+                  >&#8594;</span
+                >
+              </button>
+            </div>
+          </div>
+          <h2
+            class="text-6xl leading-tight font-bold text-text-strong lg:hidden"
+          >
+            Areas of Interest
+          </h2>
+          <div class="-mx-25 min-w-0 lg:col-span-2 lg:mx-0">
+            <Swiper
+              id="areas-swiper"
+              class="areas-swiper"
+              options={areasSwiperOptions}
+            >
+              <SwiperWrapper class="items-stretch">
+                {
+                  areaCards.map((card) => (
+                    <SwiperSlide class="w-4/5 shrink-0 lg:w-auto flex flex-col">
+                      <AreasOfInterestCard
+                        image={card.image}
+                        imageAlt={card.imageAlt}
+                        title={card.title}
+                        publishedAt={card.publishedAt}
+                        readingTime={card.readingTime}
+                        postTitle={card.postTitle}
+                        href={card.href}
+                      />
+                    </SwiperSlide>
+                  ))
+                }
+              </SwiperWrapper>
+            </Swiper>
+          </div>
+        </section>
+
+        <section aria-label="Must-read works" class="mt-30">
+          <div class="flex items-center justify-between gap-6">
+            <h2
+              class="text-7xl leading-tight font-bold text-text-strong lg:text-8xl"
+            >
+              Must-Read Works
+            </h2>
+            <div class="flex shrink-0 gap-4">
+              <div
+                aria-hidden="true"
+                class="flex size-15 items-center justify-center rounded-full bg-text-strong text-base-background shadow-md shadow-brand"
+              >
+                <span class="text-2xl leading-none">&#8592;</span>
+              </div>
+              <div
+                aria-hidden="true"
+                class="flex size-15 items-center justify-center rounded-full bg-text-strong text-base-background shadow-md shadow-brand"
+              >
+                <span class="text-2xl leading-none">&#8594;</span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+          >
+            {
+              mustReadCards.map((card) => (
+                <MustReadCard
+                  image={card.image}
+                  imageAlt={card.imageAlt}
+                  tags={tags}
+                  title={card.title}
+                  publishedAt={card.publishedAt}
+                  readingTime={card.readingTime}
+                  excerpt={card.excerpt}
+                  href={card.href}
+                />
+              ))
+            }
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</BaseLayout>

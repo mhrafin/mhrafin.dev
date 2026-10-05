@@ -1,0 +1,57 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  image: ImageMetadata;
+  imageAlt: string;
+  tags: string[];
+  title: string;
+  publishedAt: string;
+  readingTime: string;
+  excerpt: string;
+  href: string;
+}
+
+const { image, imageAlt, tags, title, publishedAt, readingTime, excerpt, href } =
+  Astro.props;
+---
+
+<a
+  href={href}
+  class="flex h-full w-full cursor-pointer flex-col bg-raised-background border-2 border-base-background rounded-lg px-10 pt-8 pb-16 transition-colors hover:border-brand active:border-brand active:bg-overlay-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+>
+  <Image
+    src={image}
+    alt={imageAlt}
+    loading="lazy"
+    class="w-full aspect-4/3 rounded-md object-cover"
+  />
+  <div class="mt-10 flex flex-wrap gap-2">
+    {
+      tags.map((tag) => (
+        <span class="rounded-full bg-fill-transparent-6 text-text-weak-transparent-78 text-sm font-semibold leading-tight px-2 py-1">
+          {tag}
+        </span>
+      ))
+    }
+  </div>
+  <div
+    class="mt-6 flex items-center gap-2 text-base font-normal text-text-weak"
+  >
+    <span>{publishedAt}</span>
+    <span aria-hidden="true" class="size-0.5 rounded-full bg-text-weak shrink-0"
+    ></span>
+    <span>{readingTime}</span>
+  </div>
+  <h3
+    class="mt-2 text-2xl font-bold leading-tight text-text-strong text-left wrap-break-word"
+  >
+    {title}
+  </h3>
+  <p
+    class="mt-4 text-base leading-tight font-normal text-text-strong text-left"
+  >
+    {excerpt}
+  </p>
+</a>

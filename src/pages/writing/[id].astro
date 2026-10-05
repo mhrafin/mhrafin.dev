@@ -1,0 +1,146 @@
+---
+import { Image, getImage } from "astro:assets";
+import { getCollection, getEntry, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import WritingNav from "../../components/writing/WritingNav.astro";
+import Prose from "../../components/Prose.astro";
+import { readingTimeMinutes } from "../../utils/reading-time";
+import ogDefault from "../../assets/og-default.png";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("writing");
+
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const author = await getEntry(post.data.author);
+const areaEntry = await getEntry(post.data.area);
+
+const minutes = readingTimeMinutes(post.body ?? "");
+const publishedLabel = post.data.publishedAt.toLocaleDateString("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const site = Astro.site?.toString() ?? "https://mhrafin.dev/";
+const canonical = new URL(`/writing/${post.id}/`, site).toString();
+const coverForOg = post.data.heroImage ?? ogDefault;
+const ogRendered = await getImage({ src: coverForOg, width: 1200 });
+const ogImage = new URL(ogRendered.src, site).toString();
+
+const pageTitle = `${post.data.title} — mhrafin`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={post.data.description}
+  canonical={canonical}
+  ogImage={ogImage}
+  ogType="article"
+>
+  <div
+    class="relative mx-auto w-full max-w-[120rem] bg-base-background text-text-strong"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute top-0 bottom-0 left-2/5 z-20 hidden w-px bg-stroke-strong lg:block"
+    >
+    </div>
+
+    <WritingNav />
+
+    <article
+      class="grid w-full grid-cols-1 lg:items-start lg:grid-cols-[40%_60%]"
+    >
+      <aside
+        class="flex flex-col px-6 sm:px-10 lg:sticky lg:top-17.5 lg:h-[80vh] lg:max-h-[80vh] lg:overflow-hidden lg:px-23 lg:pt-12"
+      >
+        <p
+          class="text-sm leading-tight tracking-[0.35em] text-text-weak uppercase"
+        >
+          {areaEntry?.data.label ?? post.data.area.id}
+        </p>
+        <p
+          class="mt-3 flex items-center gap-1.75 text-base leading-tight text-text-strong"
+        >
+          <span>{publishedLabel}</span>
+          <span class="size-0.5 shrink-0 rounded-full bg-stroke-strong"></span>
+          <span>{minutes} Minute Read</span>
+        </p>
+        <h1
+          class="mt-4 max-w-2xl text-3xl leading-tight font-semibold text-text-strong sm:text-4xl lg:text-5xl"
+        >
+          {post.data.title}
+        </h1>
+        <p class="mt-4 text-base leading-tight text-text-strong">
+          by {author?.data.name ?? post.data.author.id}
+        </p>
+
+        <div class="min-h-8 flex-1"></div>
+
+        <figure class="flex items-start gap-2 py-10 lg:pt-0 lg:pb-10">
+          <span class="mt-2.5 h-px w-5 shrink-0 bg-text-strong"></span>
+          <blockquote
+            class="max-w-xl text-base leading-tight text-text-strong italic"
+          >
+            {post.data.quote}
+          </blockquote>
+        </figure>
+
+        <div
+          aria-hidden="true"
+          class="-mx-6 h-px bg-stroke-strong sm:-mx-10 lg:-mx-23"
+        >
+        </div>
+        <div class="h-8 shrink-0 lg:h-10"></div>
+      </aside>
+
+      <section class="flex min-w-0 flex-col">
+        {
+          post.data.heroImage && (
+            <div class="flex justify-center px-6 pt-10 sm:px-10 lg:px-10 lg:pt-12 xl:px-46">
+              <Image
+                src={post.data.heroImage}
+                alt={post.data.heroAlt ?? post.data.title}
+                class="aspect-[768/405] h-auto max-w-3xl object-cover"
+              />
+            </div>
+          )
+        }
+
+        <div class="px-6 pt-11 pb-20 sm:px-10 lg:px-10 lg:pb-30 xl:px-46">
+          <div class="mx-auto w-full max-w-3xl">
+            <Prose>
+              <Content />
+            </Prose>
+          </div>
+        </div>
+
+        <div class="mt-auto">
+          <div aria-hidden="true" class="h-px w-full bg-stroke-strong"></div>
+          {
+            post.data.tags.length > 0 && (
+              <div class="flex flex-wrap items-center gap-2.5 px-6 py-5 sm:px-10 lg:px-10 xl:pl-48">
+                <span class="text-sm leading-tight font-semibold text-text-weak">
+                  Tags:
+                </span>
+                {post.data.tags.map((tag) => (
+                  <span class="rounded-full bg-fill-transparent-6 px-2 py-1 text-sm leading-tight font-semibold text-text-weak-transparent-78">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )
+          }
+        </div>
+      </section>
+    </article>
+  </div>
+</BaseLayout>

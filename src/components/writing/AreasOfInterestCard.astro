@@ -1,0 +1,45 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  image: ImageMetadata;
+  imageAlt: string;
+  title: string;
+  publishedAt: string;
+  readingTime: string;
+  postTitle: string;
+  href: string;
+}
+
+const { image, imageAlt, title, publishedAt, readingTime, postTitle, href } =
+  Astro.props;
+---
+
+<a
+  href={href}
+  class="flex h-full w-full cursor-pointer flex-col bg-raised-background border-2 border-base-background rounded-lg px-10 pt-8 pb-16 transition-colors hover:border-brand active:border-brand active:bg-overlay-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+>
+  <Image
+    src={image}
+    alt={imageAlt}
+    loading="lazy"
+    class="w-full aspect-4/3 rounded-md object-cover"
+  />
+  <h3
+    class="mt-5 text-6xl tracking-widest leading-tight font-normal text-text-strong text-left wrap-break-word"
+  >
+    {title}
+  </h3>
+  <div
+    class="mt-5 flex items-center gap-2 text-base font-normal text-text-weak"
+  >
+    <span>{publishedAt}</span>
+    <span aria-hidden="true" class="size-0.5 rounded-full bg-text-weak shrink-0"
+    ></span>
+    <span>{readingTime}</span>
+  </div>
+  <p class="mt-4 text-2xl leading-tight font-normal text-text-strong text-left">
+    {postTitle}
+  </p>
+</a>
