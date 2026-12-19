@@ -1,3 +1,3 @@
 # Run Locally
 
-`npm run dev`
+`npm astro dev`

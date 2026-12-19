@@ -35,4 +35,9 @@ temp/*
 openspec/*
 
 .agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/chrome-devtools/
 skills-lock.json
+
+fsk/
