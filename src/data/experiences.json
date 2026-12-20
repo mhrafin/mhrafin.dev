@@ -21,9 +21,9 @@
     "organization": "NexM",
     "jobTitle": "Software Engineer (Contract)",
     "startDate": "2026-05",
-
+    "endDate": "2026-07",
     "location": "Tokyo, Japan (Remote)",
     "skills": ["Next.js", "FastAPI", "PostgreSQL", "SDLC"],
-    "highlight": "Built and launched NexM's official landing page. Led SDLC initiation & planning for a real-time booking platform."
+    "highlight": "Built and launched NexM's official landing page. Shipped a lead-qualification that captures quotes by building the full stack in Next.js and TypeScript."
   }
 }
