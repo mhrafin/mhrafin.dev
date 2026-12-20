@@ -22,8 +22,10 @@ export default defineConfig({
 			// ASSETS: bindings.assets(),
 		},
 		observability: {
-      		enabled: true,
-    	},
+			"logs": {
+				"enabled": true,
+			}
+		},
 		workersDev: false,
 		previewUrls: false
 	},
