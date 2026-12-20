@@ -24,6 +24,8 @@ export default defineConfig({
 		observability: {
 			"logs": {
 				"enabled": true,
+				"invocationLogs": true,
+				"persist": true
 			}
 		},
 		workersDev: false,
