@@ -24,5 +24,7 @@ export default defineConfig({
 		observability: {
       		enabled: true,
     	},
+		workersDev: false,
+		previewUrls: false
 	},
 });
