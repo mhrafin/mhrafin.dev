@@ -8,6 +8,7 @@ export default defineConfig({
 		entrypoint: "@astrojs/cloudflare/entrypoints/server",
 		domains: [
 			"mhrafin.dev",
+			"www.mhrafin.dev"
 		],
 		env: {
 			FROM_EMAIL: bindings.text("rafin@contact.mhrafin.dev"),
