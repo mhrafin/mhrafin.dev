@@ -61,4 +61,5 @@ export default defineConfig({
   experimental: {
     svgOptimizer: svgoOptimizer(),
   },
+  session: false,
 });
